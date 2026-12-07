@@ -1,28 +1,35 @@
 package dev.novadev.novabank.bukkit.integration;
 
+import dev.novadev.novabank.api.item.ItemKey;
 import dev.novadev.novabank.config.model.IslandLevelSettings.Target;
 import dev.novadev.novabank.core.text.ConsoleText;
 import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.UUID;
+import org.bukkit.Material;
 
 /**
  * Bonus des iles de SuperiorSkyblock2, par reflexion. Signatures VERIFIEES avec SuperiorSkyblock2 2026.3 et 2025.2.1 (javap) :
  * {@code Island.get/setBonusWorth(BigDecimal)}, {@code Island.get/setBonusLevel(BigDecimal)},
  * {@code Island.getPersistentDataContainer()} ({@code has}, {@code get}, {@code put} avec
- * {@code PersistentDataType.BIG_DECIMAL}). La part de NovaBank est retenue dans les donnees persistantes de l'ile.
+ * {@code PersistentDataType.BIG_DECIMAL}), {@code SuperiorSkyblockAPI.getBlockValues()} ({@code getBlockWorth(Key)},
+ * {@code getBlockLevel(Key)}), {@code Key.of(Material)}. La part de NovaBank est retenue dans les donnees persistantes
+ * de l'ile.
  */
 public final class SuperiorSkyblockLevels {
 
     private static final String API = "com.bgsoftware.superiorskyblock.api.SuperiorSkyblockAPI";
     private static final String DATA_TYPE = "com.bgsoftware.superiorskyblock.api.persistence.PersistentDataType";
+    private static final String KEY = "com.bgsoftware.superiorskyblock.api.key.Key";
 
     private final Class<?> api;
+    private final Class<?> key;
     private final Object bigDecimalType;
 
-    private SuperiorSkyblockLevels(Class<?> api, Object bigDecimalType) {
+    private SuperiorSkyblockLevels(Class<?> api, Class<?> key, Object bigDecimalType) {
         this.api = api;
+        this.key = key;
         this.bigDecimalType = bigDecimalType;
     }
 
@@ -33,12 +40,13 @@ public final class SuperiorSkyblockLevels {
     public static Optional<SuperiorSkyblockLevels> create(ClassLoader loader) {
         Optional<Class<?>> api = Reflect.type(loader, API);
         Optional<Class<?>> dataType = Reflect.type(loader, DATA_TYPE);
-        if (api.isEmpty() || dataType.isEmpty()) {
+        Optional<Class<?>> key = Reflect.type(loader, KEY);
+        if (api.isEmpty() || dataType.isEmpty() || key.isEmpty()) {
             return Optional.empty();
         }
         try {
             Field field = dataType.get().getField("BIG_DECIMAL");
-            return Optional.of(new SuperiorSkyblockLevels(api.get(), field.get(null)));
+            return Optional.of(new SuperiorSkyblockLevels(api.get(), key.get(), field.get(null)));
         } catch (ReflectiveOperationException | RuntimeException absent) {
             return Optional.empty();
         }
@@ -56,6 +64,27 @@ public final class SuperiorSkyblockLevels {
         } catch (IllegalArgumentException notAUuid) {
             return Optional.empty();
         }
+    }
+
+    /**
+     * Valeur d'un bloc pose, d'apres {@code block-values.yml} et {@code block-levels.yml} de SuperiorSkyblock2.
+     *
+     * @param item   item en banque
+     * @param target worth ou level
+     * @return la valeur d'un exemplaire ; zero pour un item personnalise ou que SuperiorSkyblock2 ne valorise pas
+     */
+    public BigDecimal blockValue(ItemKey item, Target target) {
+        // shortcut: seuls les items minecraft sont reconnus ; brancher les cles personnalisees de SuperiorSkyblock2
+        // (Key.of(String)) si un serveur en a besoin.
+        Material material = ItemKey.MINECRAFT.equals(item.namespace()) ? Material.matchMaterial(item.toString()) : null;
+        if (material == null) {
+            return BigDecimal.ZERO;
+        }
+        return Reflect.call(null, key, "of", material)
+                .flatMap(blockKey -> Reflect.call(null, api, "getBlockValues")
+                        .flatMap(values -> Reflect.call(values, target == Target.WORTH ? "getBlockWorth" : "getBlockLevel",
+                                blockKey)))
+                .filter(BigDecimal.class::isInstance).map(BigDecimal.class::cast).orElse(BigDecimal.ZERO);
     }
 
     /** @return les identifiants de toutes les iles ({@code GridManager.getIslands()}, verifie sur 2026.3) */

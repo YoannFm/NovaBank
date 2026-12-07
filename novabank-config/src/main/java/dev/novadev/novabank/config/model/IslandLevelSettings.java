@@ -9,10 +9,23 @@ import java.util.Objects;
  * {@code integrations.bentobox}).
  *
  * @param enabled    actif seulement si le plugin vise est installe
- * @param target     bonus alimente (SuperiorSkyblock2 ; toujours LEVEL pour BentoBox)
+ * @param source     ce qui est compte : prix NovaBank ou valeurs des blocs de l'hote (SuperiorSkyblock2 ; toujours
+ *                   NOVABANK pour BentoBox)
+ * @param target     bonus alimente en mode NOVABANK (SuperiorSkyblock2 ; toujours LEVEL pour BentoBox)
  * @param multiplier valeur de la banque multipliee par ce coefficient (zero ou plus)
  */
-public record IslandLevelSettings(boolean enabled, Target target, BigDecimal multiplier) {
+public record IslandLevelSettings(boolean enabled, Source source, Target target, BigDecimal multiplier) {
+
+    /** Ce que la banque de l'ile ajoute a l'ile. */
+    public enum Source {
+        /** Valeur NovaBank de la banque (prix des items), dans le bonus choisi par {@code apply-to}. */
+        NOVABANK,
+        /**
+         * Chaque bloc en banque compte avec ses valeurs de SuperiorSkyblock2 (worth et level), comme s'il etait pose
+         * sur l'ile ; {@code apply-to} est alors sans effet.
+         */
+        BLOCKS
+    }
 
     /** Bonus de SuperiorSkyblock2 qui recoit la valeur de la banque. */
     public enum Target {
@@ -27,6 +40,7 @@ public record IslandLevelSettings(boolean enabled, Target target, BigDecimal mul
      * @throws IllegalArgumentException si le coefficient est negatif
      */
     public IslandLevelSettings {
+        Objects.requireNonNull(source, "source");
         Objects.requireNonNull(target, "target");
         Objects.requireNonNull(multiplier, "multiplier");
         if (multiplier.signum() < 0) {
@@ -34,8 +48,8 @@ public record IslandLevelSettings(boolean enabled, Target target, BigDecimal mul
         }
     }
 
-    /** @return la configuration par defaut : desactive, bonus de valeur, coefficient 1 */
+    /** @return la configuration par defaut : desactive, prix NovaBank, bonus de valeur, coefficient 1 */
     public static IslandLevelSettings disabled() {
-        return new IslandLevelSettings(false, Target.WORTH, BigDecimal.ONE);
+        return new IslandLevelSettings(false, Source.NOVABANK, Target.WORTH, BigDecimal.ONE);
     }
 }

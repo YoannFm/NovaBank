@@ -168,7 +168,8 @@ class SettingsScreensTest {
         assertThat(SettingsScreens.parse(options, "bad key=1")).isEmpty();
         assertThat(SettingsScreens.parse(aliases, "banque, coffre")).contains(List.of("banque", "coffre"));
         assertThat(SettingsScreens.parse(aliases, "-")).contains(List.of());
-        Setting multiplier = category("integrations").settings().get(2);
+        Setting multiplier = category("integrations").settings().stream()
+                .filter(s -> s.path().equals("integrations.superiorskyblock2.multiplier")).findFirst().orElseThrow();
         assertThat(SettingsScreens.parse(multiplier, "1,5")).contains(new BigDecimal("1.5"));
     }
 }

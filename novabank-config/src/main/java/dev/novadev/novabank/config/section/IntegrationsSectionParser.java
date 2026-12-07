@@ -25,12 +25,13 @@ public final class IntegrationsSectionParser {
         ConfigNode integrations = root.section("integrations");
         ConfigNode skyblock = integrations.section("superiorskyblock2");
         IslandLevelSettings superiorSkyblock2 = new IslandLevelSettings(skyblock.bool("island-level", false),
+                skyblock.enumValue("value-source", IslandLevelSettings.Source.class, IslandLevelSettings.Source.NOVABANK),
                 skyblock.enumValue("apply-to", IslandLevelSettings.Target.class, IslandLevelSettings.Target.WORTH),
                 multiplier(skyblock));
-        // BentoBox (addon Level) n'a qu'un niveau, sans bonus de valeur : pas de apply-to.
+        // BentoBox (addon Level) n'a qu'un niveau, sans bonus de valeur : pas de apply-to ni de value-source.
         ConfigNode bentobox = integrations.section("bentobox");
         IslandLevelSettings bentoBox = new IslandLevelSettings(bentobox.bool("island-level", false),
-                IslandLevelSettings.Target.LEVEL, multiplier(bentobox));
+                IslandLevelSettings.Source.NOVABANK, IslandLevelSettings.Target.LEVEL, multiplier(bentobox));
         return new IntegrationSettings(superiorSkyblock2, bentoBox);
     }
 

@@ -85,6 +85,8 @@ public final class SettingsCatalog {
                 new Category("leaderboards", "gold_block", leaderboards),
                 new Category("integrations", "grass_block", List.of(
                         Setting.of("integrations.superiorskyblock2.island-level", Kind.BOOLEAN, "grass_block", false),
+                        Setting.choice("integrations.superiorskyblock2.value-source", "diamond_block", false,
+                                "novabank", "blocks"),
                         Setting.choice("integrations.superiorskyblock2.apply-to", "experience_bottle", false, "worth",
                                 "level"),
                         new Setting("integrations.superiorskyblock2.multiplier", Kind.DECIMAL, "anvil", false, List.of(),

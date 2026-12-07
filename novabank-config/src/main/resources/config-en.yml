@@ -307,10 +307,16 @@ integrations:
     # plugin is missing). NovaBank remembers in the island what it already added: bonuses given by
     # other means are never touched, and the value is resynchronised at each operation.
     island-level: false
+    # What the bank counts in the island:
+    # novabank: NovaBank value of the bank (item prices), in the bonus chosen by apply-to;
+    # blocks: each banked block counts as if it were placed on the island, with its SuperiorSkyblock2
+    # values (block-values, block-levels), in worth AND level (apply-to has no effect; custom items
+    # are not counted). After changing the SuperiorSkyblock2 values: /novabank resync.
+    value-source: novabank
     # worth: value bonus (the level follows from the SuperiorSkyblock2 formula);
     # level: level bonus, added as is.
     apply-to: worth
-    # Bank value x this coefficient (zero or more).
+    # Counted value x this coefficient (zero or more).
     multiplier: 1
   bentobox:
     # Adds the value of the island's bank to the level computed by the BentoBox Level addon (no effect if

@@ -33,10 +33,11 @@ class IntegrationsSectionTest {
     @Test
     void valeurs_valides_lues() {
         IslandLevelSettings read = loadValid(minimalWith("integrations", Map.of("superiorskyblock2",
-                Map.of("island-level", true, "apply-to", "LEVEL", "multiplier", "0.01")))).integrations()
-                .superiorSkyblock2();
+                Map.of("island-level", true, "value-source", "blocks", "apply-to", "LEVEL", "multiplier", "0.01"))))
+                .integrations().superiorSkyblock2();
 
         assertThat(read.enabled()).isTrue();
+        assertThat(read.source()).isEqualTo(IslandLevelSettings.Source.BLOCKS);
         assertThat(read.target()).isEqualTo(IslandLevelSettings.Target.LEVEL);
         assertThat(read.multiplier()).isEqualByComparingTo(new BigDecimal("0.01"));
     }
@@ -49,5 +50,7 @@ class IntegrationsSectionTest {
                 "integrations.superiorskyblock2.multiplier");
         singleError(minimalWith("integrations.superiorskyblock2.apply-to", "xp"),
                 "integrations.superiorskyblock2.apply-to");
+        singleError(minimalWith("integrations.superiorskyblock2.value-source", "blocs"),
+                "integrations.superiorskyblock2.value-source");
     }
 }

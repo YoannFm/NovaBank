@@ -457,6 +457,9 @@ settings:
         island-level:
           name: "&fNiveau d'ile"
           desc: "&7Ajoute la valeur de la banque a l'ile (SuperiorSkyblock2)"
+        value-source:
+          name: "&fValeur comptee"
+          desc: "&7novabank : prix NovaBank ; blocks : blocs comme poses"
         apply-to:
           name: "&fBonus applique a"
           desc: "&7worth : valeur ; level : niveau"

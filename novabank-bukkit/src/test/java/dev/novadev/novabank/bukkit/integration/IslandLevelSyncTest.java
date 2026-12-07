@@ -7,6 +7,8 @@ import dev.novadev.novabank.api.BankInfo;
 import dev.novadev.novabank.api.entity.EntityRef;
 import dev.novadev.novabank.api.valuation.ValuationMode;
 import dev.novadev.novabank.config.model.IslandLevelSettings;
+import dev.novadev.novabank.api.item.ItemKey;
+import dev.novadev.novabank.config.model.IslandLevelSettings.Source;
 import dev.novadev.novabank.config.model.IslandLevelSettings.Target;
 import java.math.BigDecimal;
 import java.util.Map;
@@ -53,12 +55,16 @@ class IslandLevelSyncTest {
 
     private final FakeIsland island = new FakeIsland();
     private BigDecimal bankValue = new BigDecimal("100");
-    private IslandLevelSettings settings = new IslandLevelSettings(true, Target.WORTH, BigDecimal.ONE);
+    private Map<ItemKey, Long> stock = Map.of();
+    private IslandLevelSettings settings = new IslandLevelSettings(true, Source.NOVABANK, Target.WORTH, BigDecimal.ONE);
 
     private final IslandLevelSync sync = new IslandLevelSync(() -> settings,
             bank -> CompletableFuture.completedFuture(Optional.of(new BankInfo(bank, ISLAND, ValuationMode.DERIVED,
-                    bankValue, Map.of(), 1))),
-            id -> id.equals(ISLAND.id()) ? Optional.of(island) : Optional.empty(), Runnable::run,
+                    bankValue, stock, 1))),
+            id -> id.equals(ISLAND.id()) ? Optional.of(island) : Optional.empty(),
+            (item, target) -> item.equals(ItemKey.minecraft("diamond_block"))
+                    ? new BigDecimal(target == Target.WORTH ? "300" : "2") : BigDecimal.ZERO,
+            Runnable::run,
             Logger.getLogger("test"));
 
     @Test
@@ -78,7 +84,7 @@ class IslandLevelSyncTest {
 
     @Test
     void sans_changement_rien_n_est_ecrit_et_le_coefficient_s_applique() {
-        settings = new IslandLevelSettings(true, Target.LEVEL, new BigDecimal("0.5"));
+        settings = new IslandLevelSettings(true, Source.NOVABANK, Target.LEVEL, new BigDecimal("0.5"));
         sync.sync(BankId.forOwner(ISLAND), ISLAND.id());
         sync.sync(BankId.forOwner(ISLAND), ISLAND.id());
 
@@ -92,7 +98,7 @@ class IslandLevelSyncTest {
         sync.sync(BankId.forOwner(ISLAND), ISLAND.id());
         assertThat(island.bonus).isEqualByComparingTo("600");
 
-        settings = new IslandLevelSettings(true, Target.LEVEL, BigDecimal.ONE);
+        settings = new IslandLevelSettings(true, Source.NOVABANK, Target.LEVEL, BigDecimal.ONE);
         sync.sync(BankId.forOwner(ISLAND), ISLAND.id());
 
         assertThat(island.bonus).isEqualByComparingTo("500");
@@ -102,12 +108,33 @@ class IslandLevelSyncTest {
 
     @Test
     void desactive_ou_ile_inconnue_rien_ne_change() {
-        settings = new IslandLevelSettings(false, Target.WORTH, BigDecimal.ONE);
+        settings = new IslandLevelSettings(false, Source.NOVABANK, Target.WORTH, BigDecimal.ONE);
         sync.sync(BankId.forOwner(ISLAND), ISLAND.id());
         assertThat(island.writes).isZero();
 
-        settings = new IslandLevelSettings(true, Target.WORTH, BigDecimal.ONE);
+        settings = new IslandLevelSettings(true, Source.NOVABANK, Target.WORTH, BigDecimal.ONE);
         sync.sync(BankId.forOwner(ISLAND), "autre-ile");
         assertThat(island.writes).isZero();
+    }
+
+    @Test
+    void mode_blocs_chaque_bloc_compte_dans_les_deux_bonus_avec_les_valeurs_de_l_hote() {
+        settings = new IslandLevelSettings(true, Source.BLOCKS, Target.WORTH, new BigDecimal("0.5"));
+        stock = Map.of(ItemKey.minecraft("diamond_block"), 10L, ItemKey.minecraft("dirt"), 64L);
+
+        sync.sync(BankId.forOwner(ISLAND), ISLAND.id());
+
+        // 10 x 300 x 0,5 ; la terre ne vaut rien dans l'hote ; la valeur NovaBank (100) est ignoree.
+        assertThat(island.bonus).isEqualByComparingTo("2000");
+        assertThat(island.applied).isEqualByComparingTo("1500");
+        assertThat(island.levelBonus).isEqualByComparingTo("10");
+        assertThat(island.levelApplied).isEqualByComparingTo("10");
+
+        settings = new IslandLevelSettings(true, Source.NOVABANK, Target.WORTH, BigDecimal.ONE);
+        sync.sync(BankId.forOwner(ISLAND), ISLAND.id());
+
+        // Retour au prix NovaBank : la part de niveau des blocs est retiree, le bonus de valeur recalcule.
+        assertThat(island.bonus).isEqualByComparingTo("600");
+        assertThat(island.levelBonus).isEqualByComparingTo("0");
     }
 }

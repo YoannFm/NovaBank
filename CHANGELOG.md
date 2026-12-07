@@ -4,6 +4,13 @@ All notable changes to NovaBank. Full details: the *Changelog* chapter of the do
 
 Numbering follows the NovaDev format: `YYYY.MM.DD (MAJOR.MINOR.FEATURE)`.
 
+## 2026.12.07 (1.1.0 #1)
+
+- SuperiorSkyblock2: new `integrations.superiorskyblock2.value-source`. `novabank` (default) keeps adding the bank's
+  NovaBank value to the bonus chosen by `apply-to`; `blocks` counts each banked block with its SuperiorSkyblock2 values
+  (worth and level), as if it were placed on the island, in `/is worth`, `/is level` and `/is top`. Also in the
+  in-game settings menu.
+
 ## 2026.11.23 (1.0.1 #1)
 
 - The SuperiorSkyblock2 module and the BentoBox addon keep their configuration and data in their host's folder

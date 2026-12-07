@@ -348,7 +348,7 @@ final class ApplicationAssembly {
         if (skyblockLevels.isPresent()) {
             SuperiorSkyblockLevels levels = skyblockLevels.get();
             IslandLevelSync sync = new IslandLevelSync(() -> configuration.config().integrations().superiorSkyblock2(),
-                    api::bank, levels::island, scheduler::runGlobal, logger);
+                    api::bank, levels::island, levels::blockValue, scheduler::runGlobal, logger);
             server.getPluginManager().registerEvents(sync, plugin);
             lifecycle.register("niveau des iles", () -> org.bukkit.event.HandlerList.unregisterAll(sync));
             loaded.add("SuperiorSkyblock2 -> niveau d'ile (integrations.superiorskyblock2.island-level)");
