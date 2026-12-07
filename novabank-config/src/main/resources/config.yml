@@ -313,8 +313,8 @@ integrations:
     # SuperiorSkyblock2 (block-values, block-levels), dans le worth ET le level (apply-to sans effet ;
     # items personnalises non comptes). Apres un changement des valeurs de SuperiorSkyblock2 : /novabank resync.
     value-source: novabank
-    # worth : bonus de valeur (le niveau en decoule par la formule de SuperiorSkyblock2) ;
-    # level : bonus de niveau, ajoute tel quel.
+    # worth : bonus de valeur (/is worth ; le niveau de l'ile ne bouge pas) ;
+    # level : bonus de niveau (/is level), ajoute tel quel.
     apply-to: worth
     # Valeur comptee x ce coefficient (zero ou plus).
     multiplier: 1

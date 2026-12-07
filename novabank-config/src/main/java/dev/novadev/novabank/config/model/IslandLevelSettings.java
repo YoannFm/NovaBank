@@ -29,7 +29,7 @@ public record IslandLevelSettings(boolean enabled, Source source, Target target,
 
     /** Bonus de SuperiorSkyblock2 qui recoit la valeur de la banque. */
     public enum Target {
-        /** Bonus de valeur : le niveau en decoule par la formule de SuperiorSkyblock2. */
+        /** Bonus de valeur ({@code /is worth}) : le niveau de l'ile ne bouge pas. */
         WORTH,
         /** Bonus de niveau : ajoute tel quel au niveau. */
         LEVEL

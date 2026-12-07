@@ -313,8 +313,8 @@ integrations:
     # values (block-values, block-levels), in worth AND level (apply-to has no effect; custom items
     # are not counted). After changing the SuperiorSkyblock2 values: /novabank resync.
     value-source: novabank
-    # worth: value bonus (the level follows from the SuperiorSkyblock2 formula);
-    # level: level bonus, added as is.
+    # worth: worth bonus (/is worth; the island level does not change);
+    # level: level bonus (/is level), added as is.
     apply-to: worth
     # Counted value x this coefficient (zero or more).
     multiplier: 1
